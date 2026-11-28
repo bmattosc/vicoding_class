@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fffaf8">
+  <title>Packyer — Sua mala, sem esquecer nada</title>
+  <style>
+    /* ===== 1. Cores, tipografia e configurações gerais ===== */
+    :root {
+      --ink: #101010;
+      --muted: #686868;
+      --line: #e7e3e2;
+      --paper: #fffdfc;
+      --orange: #ff541b;
+      --orange-dark: #f44912;
+      --lime: #d8ff38;
+      --pink: #f8b8ed;
+      --lavender: #e8c8ff;
+      --shadow: 0 16px 45px rgba(30, 20, 15, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 90% 12%, rgba(216,255,56,.18), transparent 24rem),
+        linear-gradient(135deg, #fffaf8, #fff 58%, #fffaf8);
+      min-height: 100vh;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { width: min(1480px, 100%); margin: auto; padding: 22px 34px 48px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:42px; }
+    .brand { display:flex; align-items:center; gap:12px; font-size:36px; font-weight:850; letter-spacing:-2px; white-space:nowrap; }
+    .brand-mark { color:var(--orange); font-size:48px; line-height:.7; transform:rotate(-12deg); display:inline-block; font-weight:950; }
+    .nav { display:flex; gap:4px; padding:5px; border-radius:40px; background:#f1eeed; }
+    .nav button { border:0; background:transparent; padding:12px 25px; border-radius:30px; color:#222; }
+    .nav button.active { background:#111; color:white; }
+    .profile { display:flex; align-items:center; gap:16px; }
+    .icon-button { width:48px; height:48px; border:1px solid var(--line); border-radius:50%; background:transparent; font-size:22px; }
+    .avatar { width:52px; height:52px; display:grid; place-items:center; border-radius:50%; background:var(--lavender); font-weight:800; }
+    .hero { position:relative; overflow:hidden; padding:0 24px 22px; }
+    .hero::after { content:""; position:absolute; width:390px; height:310px; right:-8px; top:-14px; background:var(--lime); border-radius:58% 42% 47% 0 / 65% 42% 58% 35%; transform:rotate(-10deg); z-index:0; }
+    .hero-content { position:relative; z-index:1; max-width:850px; }
+    .greeting { font-size:26px; font-weight:800; margin:0 0 8px; }
+    h1 { font-size:clamp(38px, 5vw, 62px); line-height:.98; letter-spacing:-2.8px; max-width:820px; margin:0 0 30px; }
+    .prompt-row { display:flex; align-items:center; gap:10px; padding:6px; border:1.5px solid #ddd; border-radius:50px; background:rgba(255,255,255,.94); box-shadow:0 4px 15px rgba(0,0,0,.025); }
+    .spark { color:var(--orange); font-size:34px; padding:0 18px; }
+    .prompt-row input { min-width:0; flex:1; border:0; outline:0; background:transparent; font-size:20px; padding:12px 0; color:var(--ink); }
+    .primary { border:0; border-radius:40px; color:white; background:var(--orange); font-weight:750; padding:16px 28px; transition:.2s; }
+    .primary:hover { background:var(--orange-dark); transform:translateY(-1px); }
+    .examples { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:16px 4px 14px; }
+    .examples strong { margin-right:6px; }
+    .chip { border:1px solid var(--line); border-radius:30px; background:#f4f1f0; padding:9px 16px; }
+    .chip:hover { border-color:#aaa; background:white; }
+    .main-grid { display:grid; grid-template-columns:1.35fr .95fr .85fr; gap:14px; align-items:stretch; }
+    .panel { border:1px solid var(--line); border-radius:28px; background:rgba(255,255,255,.68); padding:22px; }
+    .trip-card { display:flex; gap:20px; min-height:260px; padding:24px; border-radius:30px; color:white; background:#101010; overflow:hidden; }
+    .trip-info { flex:1; min-width:0; }
+    .eyebrow { display:flex; align-items:center; gap:12px; font-weight:750; font-size:18px; }
+    .trip-card h2 { font-size:clamp(34px,4vw,48px); line-height:.98; letter-spacing:-1.7px; margin:18px 0; }
+    .trip-meta { color:#eee; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .tag { display:inline-block; margin-top:16px; margin-right:8px; padding:8px 17px; border-radius:24px; background:#ffe4d8; color:#111; font-weight:650; }
+    .tag.purple { background:var(--lavender); }
+    .trip-photo { width:43%; min-width:160px; border-radius:22px; object-fit:cover; }
+    .progress-card { background:linear-gradient(125deg,#ff5a20,#ff4b13); color:white; border:0; min-height:260px; display:flex; flex-direction:column; justify-content:space-between; }
+    .progress-top { display:flex; justify-content:space-between; font-weight:750; font-size:20px; }
+    .progress-number { font-size:clamp(34px,4vw,48px); font-weight:800; letter-spacing:-2px; }
+    .progress-track { height:17px; background:rgba(255,255,255,.48); border-radius:30px; overflow:hidden; }
+    .progress-fill { height:100%; width:0%; background:white; border-radius:30px; transition:width .3s; }
+    .progress-bottom { display:flex; align-items:end; justify-content:space-between; gap:12px; }
+    .percent { font-size:58px; line-height:.9; font-weight:850; }
+    .weather-card { margin-top:14px; }
+    .weather-head { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+    .weather-head h3, .categories h3 { margin:0; font-size:22px; letter-spacing:-.7px; }
+    .weather-days { display:grid; grid-template-columns:repeat(5,1fr); margin-top:20px; }
+    .day { text-align:center; padding:0 6px; border-right:1px solid var(--line); }
+    .day:last-child { border:0; }
+    .day .weather-icon { font-size:27px; margin:6px 0; }
+    .day small { color:var(--muted); }
+    .middle-column { display:flex; flex-direction:column; gap:14px; }
+    .recommendation { background:var(--lime); border:0; flex:1; }
+    .recommendation h3 { margin:8px 0; font-size:22px; }
+    .recommendation p { margin:0; font-size:24px; line-height:1.18; font-weight:750; letter-spacing:-.7px; }
+    .categories { grid-row:span 2; }
+    .category-row { display:flex; align-items:center; gap:15px; padding:18px 0; border-bottom:1px solid var(--line); }
+    .category-row:last-child { border:0; }
+    .category-icon { width:44px; font-size:28px; }
+    .category-row strong { display:block; font-size:19px; }
+    .category-row small { color:var(--muted); }
+    .category-row .arrow { margin-left:auto; font-size:24px; }
+    /* ===== 2. Telas de revisão e lista ===== */
+    .view { display:none; }
+    .view.active { display:block; }
+    .section-title { margin:10px 0 8px; font-size:36px; letter-spacing:-1.5px; }
+    .section-subtitle { color:var(--muted); margin:0 0 24px; }
+    .review-layout { display:grid; grid-template-columns:1fr .8fr; gap:18px; }
+    .form-card, .summary-card { border:1px solid var(--line); border-radius:26px; background:white; padding:25px; }
+    .field { display:flex; flex-direction:column; gap:8px; margin-bottom:17px; }
+    .field label { font-weight:700; }
+    .field input, .field select { width:100%; padding:13px 15px; border:1px solid #d9d5d3; border-radius:13px; background:#fff; }
+    .two-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .summary-card { background:#111; color:white; }
+    .summary-card h3 { margin:0 0 18px; font-size:22px; }
+    .summary-line { padding:13px 0; border-bottom:1px solid #383838; display:flex; justify-content:space-between; gap:14px; }
+    .summary-line span { color:#bbb; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+    .secondary { border:1px solid #d9d5d3; background:white; padding:13px 20px; border-radius:30px; font-weight:700; }
+    .list-header { display:flex; align-items:end; justify-content:space-between; gap:15px; margin:20px 0; }
+    .list-header h2 { margin:0; font-size:34px; letter-spacing:-1px; }
+    .list-progress { font-weight:800; color:var(--orange); }
+    .notice { background:#fff3e9; border:1px solid #ffd1b9; border-radius:14px; padding:13px 16px; margin:14px 0; color:#8c310e; }
+    .weather-strip { display:flex; gap:10px; overflow-x:auto; padding:3px 0 14px; }
+    .weather-mini { flex:1; min-width:110px; border:1px solid var(--line); border-radius:16px; padding:12px; background:white; }
+    .weather-mini strong, .weather-mini span { display:block; }
+    .category-section { background:white; border:1px solid var(--line); border-radius:22px; margin:13px 0; overflow:hidden; }
+    .category-heading { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; background:#faf8f7; }
+    .category-heading h3 { margin:0; font-size:20px; }
+    .item-row { display:flex; align-items:center; gap:12px; padding:13px 18px; border-top:1px solid #f0edeb; }
+    .item-row.checked .item-name { text-decoration:line-through; color:#999; }
+    .item-check { width:21px; height:21px; accent-color:var(--orange); flex:none; }
+    .item-content { min-width:0; flex:1; }
+    .item-name { font-weight:700; }
+    .item-detail { display:block; color:var(--muted); font-size:13px; margin-top:3px; }
+    .item-qty { color:#555; font-size:14px; white-space:nowrap; }
+    .item-actions { display:flex; gap:4px; }
+    .tiny-btn { border:0; background:transparent; border-radius:8px; padding:7px; color:#555; }
+    .tiny-btn:hover { background:#f1eeee; }
+    .add-item { display:flex; gap:8px; padding:14px 18px; border-top:1px solid #f0edeb; }
+    .add-item input { min-width:0; flex:1; border:1px solid var(--line); border-radius:10px; padding:10px; }
+    .done-banner { display:none; background:var(--lime); border-radius:22px; padding:22px; margin:18px 0; font-size:26px; font-weight:850; }
+    .done-banner.show { display:block; }
+    .empty-state { text-align:center; padding:35px; color:var(--muted); }
+    .footer-note { text-align:center; color:#888; font-size:12px; margin-top:32px; }
+    @media (max-width:1050px) {
+      .nav { display:none; }
+      .main-grid { grid-template-columns:1fr 1fr; }
+      .categories { grid-column:1 / -1; grid-row:auto; }
+      .hero::after { right:-180px; opacity:.75; }
+    }
+    @media (max-width:680px) {
+      .app-shell { padding:16px 15px 34px; }
+      .topbar { margin-bottom:24px; }
+      .brand { font-size:29px; }
+      .brand-mark { font-size:40px; }
+      .profile { gap:8px; }
+      .profile .icon-button:first-child { display:none; }
+      .icon-button { width:42px; height:42px; }
+      .avatar { width:44px; height:44px; }
+      .hero { padding:0 3px 18px; }
+      .hero::after { width:210px; height:185px; right:-120px; top:75px; opacity:.8; }
+      .greeting { font-size:20px; }
+      h1 { font-size:40px; letter-spacing:-1.8px; margin-bottom:22px; max-width:520px; }
+      .prompt-row { border-radius:22px; padding:5px 10px; }
+      .spark { padding:0 4px; }
+      .prompt-row input { font-size:15px; padding:10px 3px; }
+      .prompt-row .primary { display:none; }
+      .hero-mobile-button { display:block !important; width:100%; margin-top:10px; }
+      .examples { gap:7px; font-size:13px; }
+      .chip { padding:9px 12px; }
+      .main-grid { display:flex; flex-direction:column; }
+      .trip-card { min-height:215px; padding:18px; gap:10px; }
+      .trip-card h2 { font-size:34px; }
+      .trip-photo { width:42%; min-width:115px; }
+      .progress-card { min-height:165px; }
+      .progress-number { font-size:29px; }
+      .percent { font-size:45px; }
+      .weather-days { grid-template-columns:repeat(5,minmax(57px,1fr)); overflow:auto; }
+      .weather-card { overflow:hidden; }
+      .recommendation p { font-size:22px; }
+      .review-layout { grid-template-columns:1fr; }
+      .section-title { font-size:30px; }
+      .two-fields { grid-template-columns:1fr 1fr; }
+      .list-header { align-items:start; flex-direction:column; }
+      .list-header h2 { font-size:29px; }
+      .item-row { gap:8px; padding:12px; }
+      .item-actions { gap:0; }
+      .footer-note { padding-bottom:20px; }
+    }
+    @media (min-width:681px) { .hero-mobile-button { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho e navegação principal -->
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">∿</span> Packyer</div>
+      <nav class="nav" aria-label="Navegação principal">
+        <button class="active" data-go="home">Início</button>
+        <button data-go="list">Minhas viagens</button>
+        <button type="button" onclick="alert('Em breve: compartilhe suas listas.')">Compartilhadas</button>
+        <button type="button" onclick="alert('Em breve: modelos de viagem.')">Modelos</button>
+      </nav>
+      <div class="profile">
+        <button class="icon-button" aria-label="Buscar" onclick="document.getElementById('tripPrompt').focus()">⌕</button>
+        <button class="icon-button" aria-label="Notificações">♧</button>
+        <div class="avatar" aria-label="Perfil Beatriz">BM</div>
+      </div>
+    </header>
+
+    <!-- Tela inicial -->
+    <main id="homeView" class="view active">
+      <section class="hero">
+        <div class="hero-content">
+          <p class="greeting">Olá, Beatriz</p>
+          <h1>Sua próxima viagem,<br> sem deixar nada para trás.</h1>
+          <div class="prompt-row">
+            <span class="spark">✧</span>
+            <input id="tripPrompt" type="text" placeholder="Ex.: Lisboa, 5 dias, trabalho e passeio" aria-label="Descreva sua viagem">
+            <button class="primary" id="startButton">Montar minha lista&nbsp; →</button>
+          </div>
+          <button class="primary hero-mobile-button" id="startButtonMobile">Montar minha lista&nbsp; →</button>
+          <div class="examples">
+            <strong>Exemplos:</strong>
+            <button class="chip" data-example="Gramado, 4 dias, frio">✈ Gramado, 4 dias, frio</button>
+            <button class="chip" data-example="Rio de Janeiro, 3 dias, praia">☂ Rio, 3 dias, praia</button>
+            <button class="chip" data-example="Lisboa, 5 dias, trabalho">▣ Lisboa, 5 dias, trabalho</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="main-grid" aria-label="Resumo da viagem">
+        <div>
+          <article class="trip-card">
+            <div class="trip-info">
+              <div class="eyebrow">✈ &nbsp;Sua viagem</div>
+              <h2 id="homeDestination">Lisboa,<br>Portugal</h2>
+              <div class="trip-meta">▢ <span id="homeDates">12 a 16 de dezembro · 5 dias</span></div>
+              <span class="tag">Trabalho</span><span class="tag purple">Passeio</span>
+            </div>
+            <img class="trip-photo" src="https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=700&q=85" alt="Rua de Lisboa com elétrico amarelo">
+          </article>
+          <article class="panel weather-card">
+            <div class="weather-head"><div><h3>☼ &nbsp;Previsão do tempo</h3><span class="section-subtitle" id="homeWeatherLocation">Lisboa · previsão ilustrativa</span></div><span>→</span></div>
+            <div class="weather-days" id="homeWeatherDays">
+              <div class="day"><b>Sáb</b><br><small>12/dez</small><div class="weather-icon">☀️</div><b>16°</b> <small>10°</small></div>
+              <div class="day"><b>Dom</b><br><small>13/dez</small><div class="weather-icon">🌧️</div><b>15°</b> <small>11°</small></div>
+              <div class="day"><b>Seg</b><br><small>14/dez</small><div class="weather-icon">☁️</div><b>16°</b> <small>11°</small></div>
+              <div class="day"><b>Ter</b><br><small>15/dez</small><div class="weather-icon">🌦️</div><b>17°</b> <small>12°</small></div>
+              <div class="day"><b>Qua</b><br><small>16/dez</small><div class="weather-icon">🌧️</div><b>18°</b> <small>12°</small></div>
+            </div>
+          </article>
+        </div>
+        <div class="middle-column">
+          <article class="panel progress-card">
+            <div class="progress-top"><span>Progresso da mala</span><span>☑</span></div>
+            <div class="progress-number" id="homeProgressText">18 de 32 itens</div>
+            <div class="progress-track"><div class="progress-fill" id="homeProgressFill" style="width:56%"></div></div>
+            <div class="progress-bottom"><span></span><span class="percent" id="homeProgressPercent">56%</span></div>
+          </article>
+          <article class="panel recommendation">
+            <h3>☂ &nbsp;Recomendação</h3>
+            <p id="homeRecommendation">Leve um guarda-chuva: há chance de chuva na quarta-feira.</p>
+          </article>
+        </div>
+        <article class="panel categories">
+          <h3>Itens da mala</h3>
+          <div class="category-row"><span class="category-icon">♧</span><div><strong>Roupas</strong><small>8 itens</small></div><span class="arrow">›</span></div>
+          <div class="category-row"><span class="category-icon">♙</span><div><strong>Higiene</strong><small>3 itens</small></div><span class="arrow">›</span></div>
+          <div class="category-row"><span class="category-icon">▤</span><div><strong>Documentos</strong><small>3 itens</small></div><span class="arrow">›</span></div>
+          <div class="category-row"><span class="category-icon">▱</span><div><strong>Eletrônicos</strong><small>4 itens</small></div><span class="arrow">›</span></div>
+          <div class="category-row"><span class="category-icon">✚</span><div><strong>Remédios</strong><small>3 itens</small></div><span class="arrow">›</span></div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Tela de revisão: a pessoa confirma os dados interpretados antes de gerar a mala -->
+    <main id="reviewView" class="view">
+      <h2 class="section-title">Vamos conferir sua viagem?</h2>
+      <p class="section-subtitle">Ajuste os detalhes antes de montar uma lista que faça sentido para você.</p>
+      <div class="review-layout">
+        <section class="form-card">
+          <div class="field"><label for="reviewDestination">Destino</label><input id="reviewDestination" type="text" placeholder="Ex.: Lisboa, Portugal"></div>
+          <div class="two-fields">
+            <div class="field"><label for="reviewStart">Data de ida</label><input id="reviewStart" type="date"></div>
+            <div class="field"><label for="reviewEnd">Data de volta</label><input id="reviewEnd" type="date"></div>
+          </div>
+          <div class="field"><label for="reviewType">Tipo de viagem</label>
+            <select id="reviewType">
+              <option value="lazer">Lazer / passeio</option><option value="trabalho">Trabalho</option><option value="praia">Praia</option><option value="frio">Frio</option><option value="trabalho e passeio">Trabalho e passeio</option><option value="aventura">Aventura</option>
+            </select>
+          </div>
+          <div class="field"><label for="reviewNotes">Observações (opcional)</label><input id="reviewNotes" placeholder="Ex.: evento formal, trilha, piscina..."></div>
+          <div class="actions"><button class="primary" id="generateButton">Confirmar e gerar lista →</button><button class="secondary" id="backHome">Voltar</button></div>
+        </section>
+        <aside class="summary-card">
+          <h3>É isso que entendemos</h3>
+          <div class="summary-line"><span>Destino</span><strong id="summaryDestination">—</strong></div>
+          <div class="summary-line"><span>Duração</span><strong id="summaryDuration">—</strong></div>
+          <div class="summary-line"><span>Perfil</span><strong id="summaryType">—</strong></div>
+          <p style="color:#bbb;line-height:1.5">A lista considera a duração, o tipo de viagem e as condições do tempo quando a previsão estiver disponível.</p>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Tela da mala: previsão diária, progresso e itens editáveis -->
+    <main id="listView" class="view">
+      <div class="list-header">
+        <div><p class="section-subtitle" style="margin-bottom:5px">SUA VIAGEM</p><h2 id="listTitle">Sua mala para Lisboa</h2><p class="section-subtitle" id="listDateLine"></p></div>
+        <div class="list-progress" id="listProgressText">0 de 0 na mala · 0%</div>
+      </div>
+      <div class="progress-track" style="background:#eee;height:13px"><div class="progress-fill" id="listProgressFill" style="background:var(--orange)"></div></div>
+      <div class="done-banner" id="doneBanner">🎉 Packyer pronta! Tudo conferido. Boa viagem!</div>
+      <div id="weatherWarning" class="notice" hidden>Não conseguimos carregar a previsão do tempo. Sua lista foi criada mesmo assim, com base no destino e no tipo de viagem. Você pode tentar carregar o clima novamente.</div>
+      <h3 style="margin:25px 0 10px">Clima durante a viagem</h3>
+      <div class="weather-strip" id="weatherStrip"></div>
+      <div class="actions" style="margin:0 0 15px"><button class="secondary" id="retryWeather">↻ Atualizar previsão</button><button class="secondary" id="editTrip">Editar viagem</button></div>
+      <div id="packingCategories"></div>
+      <p class="footer-note">Sua lista fica salva neste navegador automaticamente.</p>
+    </main>
+  </div>
+
+  <script>
+    // ===== 3. Estado principal da aplicação =====
+    const state = {
+      trip: { destination: "Lisboa, Portugal", start: "", end: "", type: "trabalho e passeio", notes: "" },
+      weather: [],
+      weatherLoaded: false,
+      items: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const today = new Date();
+    const dateISO = (date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    const addDays = (date, days) => { const d = new Date(date); d.setDate(d.getDate()+days); return d; };
+    const formatDate = (iso) => iso ? new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long"}) : "Data não definida";
+    const dayName = (iso) => new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short"});
+    const tripDays = () => state.trip.start && state.trip.end ? Math.max(1, Math.round((new Date(state.trip.end+"T12:00:00")-new Date(state.trip.start+"T12:00:00"))/86400000)+1) : 3;
+
+    // ===== 4. Navegação simples entre as telas =====
+    function showView(name) {
+      ["home","review","list"].forEach(v => $(v+"View").classList.toggle("active", v===name));
+      document.querySelectorAll(".nav button[data-go]").forEach(b => b.classList.toggle("active", b.dataset.go===name || (name==="review" && b.dataset.go==="home")));
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    document.querySelectorAll(".nav button[data-go]").forEach(b => b.addEventListener("click",()=>showView(b.dataset.go)));
+    $("backHome").addEventListener("click",()=>showView("home"));
+
+    // ===== 5. Interpreta o texto livre e os exemplos =====
+    function parsePrompt(text) {
+      const raw = text.trim();
+      if (!raw) return null;
+      const lower = raw.toLowerCase();
+      const dayMatch = lower.match(/(\d+)\s*dias?/);
+      const days = dayMatch ? Math.min(30,Math.max(1,Number(dayMatch[1]))) : 3;
+      let destination = raw.split(",")[0].trim();
+      const known = [
+        ["lisboa","Lisboa, Portugal"],["gramado","Gramado, Brasil"],["rio","Rio de Janeiro, Brasil"],["salvador","Salvador, Brasil"],["são paulo","São Paulo, Brasil"],["campinas","Campinas, Brasil"]
+      ];
+      const match = known.find(([key])=>lower.includes(key));
+      if (match) destination = match[1];
+      let type = "lazer";
+      if (lower.includes("trabalho") && (lower.includes("passeio") || lower.includes("lazer"))) type = "trabalho e passeio";
+      else if (lower.includes("trabalho")) type = "trabalho";
+      else if (lower.includes("praia")) type = "praia";
+      else if (lower.includes("frio") || lower.includes("neve")) type = "frio";
+      else if (lower.includes("aventura") || lower.includes("trilha")) type = "aventura";
+      const start = addDays(today, 1);
+      return { destination, days, type, start:dateISO(start), end:dateISO(addDays(start,days-1)) };
+    }
+
+    function beginTrip(text) {
+      const parsed = parsePrompt(text);
+      if (!parsed) { $("tripPrompt").focus(); return; }
+      state.trip = {...state.trip,...parsed};
+      fillReview();
+      showView("review");
+    }
+    $("startButton").addEventListener("click",()=>beginTrip($("tripPrompt").value));
+    $("startButtonMobile").addEventListener("click",()=>beginTrip($("tripPrompt").value));
+    $("tripPrompt").addEventListener("keydown",e=>{if(e.key==="Enter") beginTrip(e.target.value)});
+    document.querySelectorAll("[data-example]").forEach(b=>b.addEventListener("click",()=>beginTrip(b.dataset.example)));
+
+    // ===== 6. Preenche a revisão e atualiza o resumo em tempo real =====
+    function fillReview() {
+      $("reviewDestination").value = state.trip.destination;
+      $("reviewStart").value = state.trip.start;
+      $("reviewEnd").value = state.trip.end;
+      $("reviewType").value = state.trip.type;
+      $("reviewNotes").value = state.trip.notes || "";
+      updateSummary();
+    }
+    function updateSummary() {
+      const start = $("reviewStart").value, end = $("reviewEnd").value;
+      const days = start && end ? Math.max(1,Math.round((new Date(end)-new Date(start))/86400000)+1) : 0;
+      $("summaryDestination").textContent = $("reviewDestination").value || "A definir";
+      $("summaryDuration").textContent = days ? `${days} ${days===1?"dia":"dias"}` : "Defina as datas";
+      $("summaryType").textContent = $("reviewType").value;
+    }
+    ["reviewDestination","reviewStart","reviewEnd","reviewType"].forEach(id=>$(id).addEventListener("input",updateSummary));
+
+    // ===== 7. Busca clima pela API gratuita Open-Meteo (sem chave) =====
+    // Se geocodificação ou previsão falhar, o restante da aplicação continua funcionando.
+    async function loadWeather() {
+      state.weather = [];
+      state.weatherLoaded = false;
+      const warning = $("weatherWarning");
+      warning.hidden = true;
+      $("weatherStrip").innerHTML = '<div class="weather-mini">Buscando previsão…</div>';
+      try {
+        const place = encodeURIComponent(state.trip.destination.split(",")[0]);
+        const geoResponse = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${place}&count=1&language=pt&format=json`);
+        if (!geoResponse.ok) throw new Error("Falha na busca do destino");
+        const geo = await geoResponse.json();
+        if (!geo.results?.length) throw new Error("Destino não encontrado");
+        const {latitude,longitude,timezone} = geo.results[0];
+        const start = state.trip.start;
+        const end = state.trip.end;
+        const forecastResponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=${encodeURIComponent(timezone || "auto")}&start_date=${start}&end_date=${end}`);
+        if (!forecastResponse.ok) throw new Error("Previsão indisponível");
+        const data = await forecastResponse.json();
+        state.weather = (data.daily.time || []).map((date,i)=>({
+          date, max:Math.round(data.daily.temperature_2m_max[i]), min:Math.round(data.daily.temperature_2m_min[i]),
+          rain:data.daily.precipitation_probability_max?.[i] ?? 0, code:data.daily.weather_code[i]
+        }));
+        if (!state.weather.length) throw new Error("Sem dias disponíveis na previsão");
+        state.weatherLoaded = true;
+      } catch (error) {
+        console.warn("Clima indisponível:",error);
+        state.weather = [];
+        state.weatherLoaded = false;
+        warning.hidden = false;
+      }
+      renderWeather();
+    }
+    function weatherEmoji(code) {
+      if (code === 0) return "☀️";
+      if ([1,2].includes(code)) return "🌤️";
+      if (code === 3) return "☁️";
+      if ([45,48].includes(code)) return "🌫️";
+      if (code >= 51 && code <= 67) return "🌦️";
+      if (code >= 71 && code <= 77) return "❄️";
+      if (code >= 80 && code <= 82) return "🌧️";
+      if (code >= 95) return "⛈️";
+      return "☁️";
+    }
+    function renderWeather() {
+      const strip = $("weatherStrip");
+      if (!state.weather.length) {
+        strip.innerHTML = '<div class="weather-mini"><strong>Clima não disponível</strong><span>Lista criada sem previsão.</span></div>';
+        return;
+      }
+      strip.innerHTML = state.weather.map(d=>`<div class="weather-mini"><strong>${dayName(d.date)} · ${new Date(d.date+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}</strong><span style="font-size:25px;margin:5px 0">${weatherEmoji(d.code)}</span><strong>${d.max}° / ${d.min}°</strong><span>${d.rain}% chance de chuva</span></div>`).join("");
+    }
+
+    // ===== 8. Cria a lista-base de acordo com duração, perfil e clima =====
+    function buildItems() {
+      const days = tripDays();
+      const type = state.trip.type;
+      const weather = state.weather;
+      const cold = type==="frio" || (weather.length && weather.reduce((s,d)=>s+d.max,0)/weather.length < 17);
+      const rainy = weather.some(d=>d.rain>=40 || d.code>=51);
+      const beach = type==="praia";
+      const work = type.includes("trabalho");
+      const clothing = [
+        ["Camisetas",Math.max(2,Math.ceil(days*0.8)),"Uma por dia, com algumas peças extras."],
+        ["Roupas íntimas",days+1,"Uma por dia, mais uma extra."],
+        ["Meias",Math.max(2,days),"Considere uma por dia."],
+        ["Calças / partes de baixo",Math.max(2,Math.ceil(days/2)),"Combine peças para repetir sem esforço."],
+        ["Pijama",Math.min(days,2),"Uma ou duas opções costumam ser suficientes."],
+        ["Calçado confortável",1,"Para caminhar durante a viagem."]
+      ];
+      if (cold) clothing.push(["Casaco quente",2,"Temperaturas baixas previstas ou viagem com perfil de frio."]);
+      else clothing.push(["Casaco leve",1,"Para ambientes com ar-condicionado ou noites mais frescas."]);
+      if (rainy) clothing.push(["Guarda-chuva",1,`Há chance de chuva em ${weather.filter(d=>d.rain>=40 || d.code>=51).map(d=>dayName(d.date)).join(", ")}.`]);
+      if (beach) clothing.push(["Roupa de banho",2,"Para aproveitar praia ou piscina."],["Chinelo",1,"Prático para praia e áreas molhadas."],["Protetor solar",1,"Proteção para atividades ao ar livre."]);
+      if (work) clothing.push(["Look de trabalho",Math.max(1,Math.ceil(days/2)),"Para compromissos profissionais."],["Sapato para trabalho",1,"Para reuniões e compromissos profissionais."]);
+      const base = [
+        ...clothing.map(([name,qty,detail])=>({category:"Roupas",name,qty,detail,checked:false})),
+        {category:"Higiene",name:"Escova e pasta de dentes",qty:1,detail:"Kit básico de higiene.",checked:false},
+        {category:"Higiene",name:"Desodorante",qty:1,detail:"Uso diário.",checked:false},
+        {category:"Higiene",name:"Shampoo e condicionador",qty:1,detail:"Leve em frascos adequados para viagem.",checked:false},
+        {category:"Documentos",name:"Documento de identificação",qty:1,detail:"Necessário para identificação e deslocamentos.",checked:false},
+        {category:"Documentos",name:"Passagens e reservas",qty:1,detail:"Tenha os comprovantes acessíveis.",checked:false},
+        {category:"Documentos",name:"Cartões e dinheiro",qty:1,detail:"Leve uma forma de pagamento alternativa.",checked:false},
+        {category:"Eletrônicos",name:"Celular",qty:1,detail:"Confira espaço e bateria.",checked:false},
+        {category:"Eletrônicos",name:"Carregador",qty:1,detail:"Compatível com seus dispositivos.",checked:false},
+        {category:"Eletrônicos",name:"Fones de ouvido",qty:1,detail:"Para deslocamentos.",checked:false},
+        {category:"Eletrônicos",name:"Adaptador de tomada",qty:1,detail:"Confira o padrão de tomadas do destino.",checked:false},
+        {category:"Remédios",name:"Medicamentos de uso pessoal",qty:1,detail:"Leve a quantidade necessária para todos os dias.",checked:false},
+        {category:"Remédios",name:"Kit básico de primeiros socorros",qty:1,detail:"Itens básicos para pequenos imprevistos.",checked:false},
+        {category:"Remédios",name:"Protetor labial",qty:1,detail:"Útil em ambientes secos ou frios.",checked:false}
+      ];
+      state.items = base;
+      saveState();
+      renderItems();
+    }
+
+    // ===== 9. Renderiza categorias, marcações e progresso =====
+    const categoryOrder = ["Roupas","Higiene","Documentos","Eletrônicos","Remédios"];
+    const categoryIcons = {"Roupas":"♧","Higiene":"♙","Documentos":"▤","Eletrônicos":"▱","Remédios":"✚"};
+    function renderItems() {
+      const root = $("packingCategories");
+      root.innerHTML = "";
+      categoryOrder.forEach(category=>{
+        const items = state.items.filter(item=>item.category===category);
+        if (!items.length) return;
+        const section = document.createElement("section");
+        section.className = "category-section";
+        const heading = document.createElement("div");
+        heading.className = "category-heading";
+        heading.innerHTML = `<h3>${categoryIcons[category]} &nbsp;${category}</h3><span>${items.filter(i=>i.checked).length}/${items.length}</span>`;
+        section.appendChild(heading);
+        items.forEach(item=>{
+          const index = state.items.indexOf(item);
+          const row = document.createElement("div");
+          row.className = "item-row"+(item.checked?" checked":"");
+          const check = document.createElement("input");
+          check.type="checkbox"; check.className="item-check"; check.checked=item.checked; check.setAttribute("aria-label",`Marcar ${item.name} como colocado`);
+          check.addEventListener("change",()=>{item.checked=check.checked;saveState();renderItems();});
+          const content = document.createElement("div"); content.className="item-content";
+          const name = document.createElement("span"); name.className="item-name"; name.textContent=item.name;
+          const detail = document.createElement("small"); detail.className="item-detail"; detail.textContent=item.detail || "";
+          content.append(name,detail);
+          const qty = document.createElement("span"); qty.className="item-qty"; qty.textContent=`Qtd. ${item.qty}`;
+          const actions = document.createElement("div"); actions.className="item-actions";
+          const edit = document.createElement("button"); edit.className="tiny-btn"; edit.textContent="✎"; edit.title="Editar item";
+          edit.addEventListener("click",()=>editItem(index));
+          const remove = document.createElement("button"); remove.className="tiny-btn"; remove.textContent="×"; remove.title="Remover item";
+          remove.addEventListener("click",()=>{state.items.splice(index,1);saveState();renderItems();});
+          actions.append(edit,remove);
+          row.append(check,content,qty,actions); section.appendChild(row);
+        });
+        const add = document.createElement("form"); add.className="add-item";
+        add.innerHTML = `<input aria-label="Novo item em ${category}" placeholder="Adicionar item em ${category}"><button class="secondary" type="submit">+ Adicionar</button>`;
+        add.addEventListener("submit",e=>{
+          e.preventDefault(); const input=add.querySelector("input"); const value=input.value.trim(); if(!value)return;
+          state.items.push({category,name:value,qty:1,detail:"Adicionado por você.",checked:false});saveState();renderItems();
+        });
+        section.appendChild(add); root.appendChild(section);
+      });
+      const total=state.items.length, checked=state.items.filter(i=>i.checked).length;
+      const percent=total?Math.round(checked/total*100):0;
+      $("listProgressText").textContent=`${checked} de ${total} na mala · ${percent}%`;
+      $("listProgressFill").style.width=percent+"%";
+      $("doneBanner").classList.toggle("show",total>0 && checked===total);
+      $("homeProgressText").textContent=`${checked} de ${total} itens`;
+      $("homeProgressPercent").textContent=percent+"%";
+      $("homeProgressFill").style.width=percent+"%";
+    }
+
+    // Edição simples de nome, quantidade e observação do item.
+    function editItem(index) {
+      const item=state.items[index];
+      const name=prompt("Nome do item:",item.name); if(name===null || !name.trim())return;
+      const qty=prompt("Quantidade:",item.qty); if(qty===null)return;
+      const detail=prompt("Motivo ou observação:",item.detail || ""); if(detail===null)return;
+      item.name=name.trim(); item.qty=Math.max(1,Number(qty)||1); item.detail=detail.trim();
+      saveState();renderItems();
+    }
+
+    // ===== 10. Confirma a revisão, gera a lista e tenta buscar o clima =====
+    $("generateButton").addEventListener("click",async()=>{
+      const destination=$("reviewDestination").value.trim();
+      const start=$("reviewStart").value, end=$("reviewEnd").value;
+      if(!destination){alert("Informe o destino da viagem.");return;}
+      if(!start || !end || end<start){alert("Confira as datas de ida e volta.");return;}
+      state.trip={destination,start,end,type:$("reviewType").value,notes:$("reviewNotes").value};
+      $("listTitle").textContent=`Sua mala para ${destination}`;
+      $("listDateLine").textContent=`${formatDate(start)} a ${formatDate(end)} · ${tripDays()} dias · ${state.trip.type}`;
+      buildItems();
+      showView("list");
+      await loadWeather();
+      // Atualiza itens com recomendações climáticas após a previsão chegar.
+      buildItems();
+    });
+    $("retryWeather").addEventListener("click",loadWeather);
+    $("editTrip").addEventListener("click",()=>{fillReview();showView("review")});
+
+    // ===== 11. Salva a lista neste navegador =====
+    function saveState() {
+      try { localStorage.setItem("packyer-state",JSON.stringify({trip:state.trip,items:state.items})); } catch(e) { console.warn("Não foi possível salvar",e); }
+    }
+    function restoreState() {
+      try {
+        const saved=JSON.parse(localStorage.getItem("packyer-state")||"null");
+        if(saved?.trip && saved?.items?.length) {
+          state.trip=saved.trip; state.items=saved.items;
+          $("homeDestination").innerHTML=state.trip.destination.replace(", ","<br>");
+          $("listTitle").textContent=`Sua mala para ${state.trip.destination}`;
+          if(state.trip.start && state.trip.end) $("listDateLine").textContent=`${formatDate(state.trip.start)} a ${formatDate(state.trip.end)} · ${tripDays()} dias`;
+          renderItems();
+        } else {
+          // Lista demonstrativa para a primeira visita, como no layout de referência.
+          state.items=Array.from({length:18},(_,i)=>({category:categoryOrder[Math.min(4,Math.floor(i/4))],name:["Camisetas","Roupas íntimas","Calças","Pijama","Escova e pasta de dentes","Desodorante","Shampoo","Documento de identificação","Passagens e reservas","Cartões e dinheiro","Celular","Carregador","Fones de ouvido","Medicamentos de uso pessoal","Kit básico de primeiros socorros","Casaco leve","Calçado confortável","Protetor labial"][i],qty:1,detail:"Item da mala de demonstração.",checked:i<18}));
+          // O painel inicial usa números ilustrativos até a pessoa criar sua própria viagem.
+          $("homeProgressText").textContent="18 de 32 itens";
+          $("homeProgressPercent").textContent="56%";
+          $("homeProgressFill").style.width="56%";
+        }
+      } catch(e) { console.warn("Não foi possível recuperar a lista",e); }
+    }
+    restoreState();
+  </script>
+</body>
+</html>
